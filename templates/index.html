@@ -1,0 +1,30 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="UTF-8">
+    <title>Accounting App</title>
+
+    <link rel="stylesheet" href="{{ url_for("static", filename = "/style.css") }}">
+</head>
+<body>
+
+<h3>Add Record</h3>
+<select id="type">
+    <option value="income">Income</option>
+    <option value="expense">Expense</option>
+</select>
+
+<input id="title" placeholder="Title">
+<input id="amount" type="number" placeholder="Amount">
+<button onclick="addRecord()">Add</button>
+
+<h3>Summary</h3>
+<div id="summary"></div>
+
+<h3>Records</h3>
+<div id="records"></div>
+
+
+<script src="{{ url_for("static", filename = "/script.js") }}"></script>
+</body>
+</html>
