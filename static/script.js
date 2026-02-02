@@ -1,7 +1,6 @@
-const API = "http://127.0.0.1:5000";
 
 async function addRecord() {
-    await fetch(`${API}/records`, {
+    await fetch(`/records`, {
         method: "POST",
         headers: {"Content-Type": "application/json"},
         body: JSON.stringify({
@@ -22,7 +21,7 @@ async function addRecord() {
 
 // summary
 async function loadSummary() {
-    const res = await fetch(`${API}/summary`);
+    const res = await fetch(`/summary`);
     const data = await res.json();
 
     document.getElementById("summary").innerHTML = `
@@ -34,7 +33,7 @@ async function loadSummary() {
 
 // رکوردها
 async function loadRecords() {
-    const res = await fetch(`${API}/records`);
+    const res = await fetch(`/records`);
     const records = await res.json();
 
     const container = document.getElementById("records");
@@ -58,7 +57,7 @@ async function deleteRecord(recordId) {
     }
 
     try {
-        const response = await fetch(`${API}/records/${recordId}`, {
+        const response = await fetch(`/records/${recordId}`, {
             method: 'DELETE'
         });
 
