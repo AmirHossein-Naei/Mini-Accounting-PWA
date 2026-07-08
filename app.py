@@ -1,4 +1,4 @@
-from flask import Flask, request, jsonify, render_template
+from flask import Flask, request, jsonify, render_template, make_response
 from flask_sqlalchemy import SQLAlchemy
 from flask_cors import CORS
 
@@ -71,6 +71,13 @@ def summary():
         "expense": expense,
         "balance": income - expense
     })
+
+@app.route('/service-worker.js')
+def service_worker():
+    response = make_response(open('service-worker.js','rb').read())
+    response.headers['Content-Type'] = 'application/javascript'
+    return response
+
 
 if __name__ == '__main__':
     app.run(debug=True)

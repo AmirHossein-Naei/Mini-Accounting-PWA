@@ -1,0 +1,20 @@
+{
+  "name": "Mini Accounting App",
+  "short_name": "MAA",
+  "start_url": "/",
+  "display": "standalone",
+  "icons": [
+    {
+      "src": "/static/image/calculator-48.png",
+      "sizes": "48x48",
+      "type": "image/png"
+    },
+    {
+      "src": "/static/image/calculator-100.png",
+      "sizes": "100x100",
+      "type": "image/png"
+    }
+  ],
+  "theme_color": "#f44336",
+  "background_color": "#ffffff"
+}
