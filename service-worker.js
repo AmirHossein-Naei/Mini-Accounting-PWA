@@ -1,7 +1,10 @@
+const CACHE_NAME = "v3"
+
+
 self.addEventListener("install", function (event) {
 
     event.waitUntil(
-        caches.open("v1").then((cache) => {
+        caches.open(CACHE_NAME).then((cache) => {
             return cache.addAll([
                 '/static/style.css',
                 '/static/script.js',
@@ -14,7 +17,18 @@ self.addEventListener("install", function (event) {
 })
 
 self.addEventListener("activate", function (event) {
-    console.log('SW activated')
+    event.waitUntil(
+        caches.keys().then((cacheNames) => {
+            return Promise.all(
+                cacheNames.map((cacheName) => {
+                    if (cacheName !== CACHE_NAME) {
+                        console.log('SW removing old cache', cacheName)
+                        return caches.delete(cacheName)
+                    }
+                })
+            )
+        })
+    )
 })
 
 self.addEventListener("fetch", function (event) {
@@ -38,7 +52,7 @@ self.addEventListener("fetch", function (event) {
                             url.pathname.endsWith(".jpg")
                         ) {
                             const responseToCache = networkResponse.clone()
-                            caches.open("v1").then((cache) => {
+                            caches.open(CACHE_NAME).then((cache) => {
                                 cache.put(event.request, responseToCache)
                             })
                         }
