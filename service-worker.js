@@ -29,6 +29,8 @@ self.addEventListener("activate", function (event) {
             )
         })
     )
+
+    self.clients.claim()
 })
 
 self.addEventListener("fetch", function (event) {
@@ -37,26 +39,26 @@ self.addEventListener("fetch", function (event) {
     }
 
     event.respondWith(
-        fetch(event.request)
-            .then((networkResponse) => {
-                console.log('SW fetching from network', event.request.method, event.request.url)
+        caches.open(CACHE_NAME)
+            .then(async (cache) => {
+                const cachedResponse = await cache.match(event.request)
 
-                const responseToCache = networkResponse.clone()
-                caches.open(CACHE_NAME).then((cache) => {
-                    cache.put(event.request, responseToCache)
+                const networkResponsePromise = fetch(event.request)
+                    .then((networkResponse) => {
+                    cache.put(event.request, networkResponse.clone())
+                    return networkResponse
                 })
 
-                return networkResponse
-            })
-            .catch((error) => {
-                return caches.match(event.request).then((cachedResponse) => {
-                    if (cachedResponse) {
-                        console.log('SW fetching from cache', event.request.method, event.request.url)
-                        return cachedResponse
-                    } else {
-                        return Response.error()
-                    }
-                })
+
+                if (cachedResponse) {
+                    console.log('SW serving from cache', event.request.url)
+                    return cachedResponse
+                } else {
+                    console.log('SW fetching from network', event.request.url)
+                   return networkResponsePromise
+                }
+
+
             })
     )
 
