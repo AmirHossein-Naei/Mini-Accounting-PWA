@@ -37,31 +37,27 @@ self.addEventListener("fetch", function (event) {
     }
 
     event.respondWith(
-        caches.match(event.request).then((cachedResponse) => {
-                if (cachedResponse) {
-                    console.log('SW fetching from cache', event.request.method, event.request.url)
-                    return cachedResponse
-                } else {
-                    return fetch(event.request).then((networkResponse) => {
-                        console.log('SW fetching from network', event.request.method, event.request.url)
+        fetch(event.request)
+            .then((networkResponse) => {
+                console.log('SW fetching from network', event.request.method, event.request.url)
 
-                        const url = new URL(event.request.url)
-                        if (
-                            url.pathname.startsWith("/static/") ||
-                            url.pathname.endsWith(".png") ||
-                            url.pathname.endsWith(".jpg")
-                        ) {
-                            const responseToCache = networkResponse.clone()
-                            caches.open(CACHE_NAME).then((cache) => {
-                                cache.put(event.request, responseToCache)
-                            })
-                        }
+                const responseToCache = networkResponse.clone()
+                caches.open(CACHE_NAME).then((cache) => {
+                    cache.put(event.request, responseToCache)
+                })
 
-                        return networkResponse
-                    })
-                }
-            }
-        )
+                return networkResponse
+            })
+            .catch((error) => {
+                return caches.match(event.request).then((cachedResponse) => {
+                    if (cachedResponse) {
+                        console.log('SW fetching from cache', event.request.method, event.request.url)
+                        return cachedResponse
+                    } else {
+                        return Response.error()
+                    }
+                })
+            })
     )
 
 })
