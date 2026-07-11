@@ -30,6 +30,19 @@ self.addEventListener("fetch", function (event) {
                 } else {
                     return fetch(event.request).then((networkResponse) => {
                         console.log('SW fetching from network', event.request.method, event.request.url)
+
+                        const url = new URL(event.request.url)
+                        if (
+                            url.pathname.startsWith("/static/") ||
+                            url.pathname.endsWith(".png") ||
+                            url.pathname.endsWith(".jpg")
+                        ) {
+                            const responseToCache = networkResponse.clone()
+                            caches.open("v1").then((cache) => {
+                                cache.put(event.request, responseToCache)
+                            })
+                        }
+
                         return networkResponse
                     })
                 }
