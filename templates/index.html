@@ -25,31 +25,29 @@
 <h3>Records</h3>
 <div id="records"></div>
 
+<button onclick="clearCache()">clear cache</button>
+
 
 <script src="{{ url_for("static", filename = "script.js") }}"></script>
 <script>
+
+    function clearCache() {
+       navigator.serviceWorker.controller.postMessage({
+           type: 'CLEAR_CACHE'
+       });
+    }
+
     if ('serviceWorker' in navigator) {
         navigator.serviceWorker.register('/service-worker.js');
 
         navigator.serviceWorker.addEventListener('message', function (event) {
             console.log('Received message from Service Worker:', event.data);
+
+            if (event.data.type == 'CACHE_CLEARED') {
+                alert('Cache cleared successfully!');
+                location.reload();
+            }
         });
-
-        navigator.serviceWorker.ready.then(function (registration) {
-            console.log('Service Worker is ready:', registration);
-
-
-            navigator.serviceWorker.controller.postMessage(
-                {
-                    type: "TEST_MESSAGE",
-                    data: "Hello from the main thread!"
-                }
-            )
-
-        }).catch(function (error) {
-            console.log('Service Worker registration failed:', error);
-        });
-
     }
 </script>
 </body>

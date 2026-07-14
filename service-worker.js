@@ -1,10 +1,7 @@
-const CACHE_NAME = "v3"
+const CACHE_NAME = "v4"
 
-
-self.addEventListener("install", function (event) {
-
-    event.waitUntil(
-        caches.open(CACHE_NAME).then((cache) => {
+function cacheUrls() {
+    return caches.open(CACHE_NAME).then((cache) => {
             return cache.addAll([
                 '/static/style.css',
                 '/static/script.js',
@@ -12,6 +9,12 @@ self.addEventListener("install", function (event) {
                 '/static/image/calculator-100.png',
             ])
         })
+}
+
+self.addEventListener("install", function (event) {
+
+    event.waitUntil(
+        cacheUrls()
     )
 
 })
@@ -43,22 +46,14 @@ self.addEventListener("fetch", function (event) {
             .then(async (cache) => {
                 const cachedResponse = await cache.match(event.request)
 
-                const networkResponsePromise = fetch(event.request)
-                    .then((networkResponse) => {
-                    cache.put(event.request, networkResponse.clone())
-                    return networkResponse
-                })
-
-
                 if (cachedResponse) {
                     console.log('SW serving from cache', event.request.url)
                     return cachedResponse
-                } else {
-                    console.log('SW fetching from network', event.request.url)
-                   return networkResponsePromise
                 }
 
-
+                const networkResponse = await fetch(event.request)
+                console.log('SW serving from network', event.request.url)
+                return networkResponse
             })
     )
 
@@ -68,5 +63,21 @@ self.addEventListener("fetch", function (event) {
 self.addEventListener('message', function (event) {
     console.log('SW received message ', event.data)
 
-    event.source.postMessage("ACK")
+    if (event.data.type == 'CLEAR_CACHE') {
+
+        caches.keys().then((cacheNames) => {
+            return Promise.all(
+                cacheNames.map((cacheName) => {
+                    return caches.delete(cacheName)
+                })
+            )
+        }).finally(()=>{
+            cacheUrls()
+        })
+        event.source.postMessage({
+            type: 'CACHE_CLEARED',
+        })
+    }
+
+
 })
