@@ -30,6 +30,26 @@
 <script>
     if ('serviceWorker' in navigator) {
         navigator.serviceWorker.register('/service-worker.js');
+
+        navigator.serviceWorker.addEventListener('message', function (event) {
+            console.log('Received message from Service Worker:', event.data);
+        });
+
+        navigator.serviceWorker.ready.then(function (registration) {
+            console.log('Service Worker is ready:', registration);
+
+
+            navigator.serviceWorker.controller.postMessage(
+                {
+                    type: "TEST_MESSAGE",
+                    data: "Hello from the main thread!"
+                }
+            )
+
+        }).catch(function (error) {
+            console.log('Service Worker registration failed:', error);
+        });
+
     }
 </script>
 </body>

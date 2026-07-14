@@ -63,3 +63,10 @@ self.addEventListener("fetch", function (event) {
     )
 
 })
+
+
+self.addEventListener('message', function (event) {
+    console.log('SW received message ', event.data)
+
+    event.source.postMessage("ACK")
+})
