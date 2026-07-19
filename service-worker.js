@@ -13,18 +13,19 @@ self.addEventListener("fetch", function (event) {
     event.respondWith(
         caches.open(CACHE_NAME)
             .then(async (cache) => {
-                const networkResponse = await fetch(event.request)
-
-                if (networkResponse) {
+                try {
+                    const networkResponse = await fetch(event.request)
                     cache.put(event.request, networkResponse.clone())
                     console.log('SW serving from network', event.request.url)
                     return networkResponse
-                }
 
-                const cachedResponse = await cache.match(event.request)
-                if (cachedResponse) {
-                    console.log('SW serving from cache', event.request.url)
-                    return cachedResponse
+                } catch (error) {
+                    const cachedResponse = await cache.match(event.request)
+                    if (cachedResponse) {
+                        console.log('SW serving from cache', event.request.url)
+                        return cachedResponse
+                    }
+
                 }
 
             })
