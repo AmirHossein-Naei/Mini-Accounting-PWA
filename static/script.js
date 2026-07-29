@@ -1,6 +1,6 @@
 
 async function addRecord() {
-    await fetch(`/records`, {
+    const res = await fetch(`/records`, {
         method: "POST",
         headers: {"Content-Type": "application/json"},
         body: JSON.stringify({
@@ -9,6 +9,11 @@ async function addRecord() {
             amount: document.getElementById("amount").value
         })
     });
+
+    const data = await res.json()
+    if (data.offline){
+        alert('Record added offline. It will be synced when you are back online.');
+    }
 
     // بعد از اضافه کردن رکورد، summary و لیست رکوردها رو لود کن
     loadSummary();
@@ -58,8 +63,15 @@ async function deleteRecord(recordId) {
 
     try {
         const response = await fetch(`/records/${recordId}`, {
-            method: 'DELETE'
+            method: 'DELETE',
+            body: JSON.stringify({  }),
         });
+
+        const data = await response.json()
+        if (data.offline){
+            alert('Record added offline. It will be synced when you are back online.');
+        }
+
 
         if (response.ok) {
             // Remove the record from the UI
