@@ -1,6 +1,9 @@
+import json
+
 from flask import Flask, request, jsonify, render_template, make_response
 from flask_sqlalchemy import SQLAlchemy
 from flask_cors import CORS
+from pywebpush import webpush
 
 app = Flask(__name__)
 CORS(app)
@@ -9,6 +12,8 @@ app.config['SQLALCHEMY_DATABASE_URI'] = 'sqlite:///accounting.db'
 app.config['SQLALCHEMY_TRACK_MODIFICATIONS'] = False
 
 db = SQLAlchemy(app)
+
+subscription = None
 
 class Record(db.Model):
     id = db.Column(db.Integer, primary_key=True)
@@ -48,6 +53,21 @@ def records_route():
         )
         db.session.add(record)
         db.session.commit()
+
+
+        webpush(
+            subscription_info= subscription,
+            data= json.dumps({
+                "title": "New Record Added",
+                "body": f"{record.type.capitalize()} of {record.amount} added.",
+                "icon": "/static/icon.png",
+            }),
+            vapid_private_key = "private_key.pem",
+            vapid_claims = {
+                "sub":"mailto:info@naei.ir"
+            }
+        )
+
         return jsonify({"status": "ok"}), 201
 
 @app.route('/records/<int:record_id>', methods=['DELETE'])
@@ -77,6 +97,23 @@ def service_worker():
     response = make_response(open('service-worker.js','rb').read())
     response.headers['Content-Type'] = 'application/javascript'
     return response
+
+
+
+
+@app.route('/subscribe', methods=['POST'])
+def subscribe():
+    global subscription
+
+    sub = request.json
+    subscription = sub
+
+    print(f"New subscription: {sub}")
+
+    return jsonify({"status": "subscribed"}), 201
+
+
+
 
 
 if __name__ == '__main__':

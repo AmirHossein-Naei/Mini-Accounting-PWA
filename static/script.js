@@ -1,3 +1,36 @@
+async function activeNotification() {
+
+    const permission = await Notification.requestPermission()
+
+    if (permission !== "granted") {
+        alert("Notification permission denied. You won't receive notifications.");
+        return
+    }
+
+    const registration = await navigator.serviceWorker.ready
+    let subscription = await registration.pushManager.getSubscription()
+
+    if (!subscription){
+        subscription = await registration.pushManager.subscribe(
+            {
+                userVisibleOnly:true,
+                applicationServerKey: 'BEv63Bb81MwevDVvNCTVQ_nopxgJBGz73PSBNtrm2WSMtr_DG8T1dR2V5HGuJjFr8CdAn_TeI-yqMSb1GQNBQyM'
+            }
+        );
+    }
+
+    await fetch('/subscribe', {
+        method: 'POST',
+        headers: {
+            'Content-Type': 'application/json'
+        },
+        body: JSON.stringify(subscription)
+    })
+
+
+}
+
+
 
 async function addRecord() {
     const res = await fetch(`/records`, {

@@ -63,7 +63,7 @@ self.addEventListener("fetch", function (event) {
                             offline: true
                         }),
                         {
-                            status:400,
+                            status: 400,
                         }
                     )
 
@@ -152,3 +152,39 @@ self.addEventListener("sync", function (event) {
 
     }
 })
+
+self.addEventListener('push', function (event) {
+
+    const data = event.data.json()
+    console.log(data)
+
+
+    event.waitUntil(
+        self.registration.showNotification(
+            data.title, {
+                body:data.body,
+                icon:data.icon,
+
+                data: {
+                    url:"https://naei.ir/"
+                }
+
+            }
+        )
+    )
+
+})
+self.addEventListener("notificationclick", function (event) {
+
+    const data = event.notification.data
+    console.log("notificationclick", data)
+
+
+    event.waitUntil(
+        clients.openWindow(data.url)
+    )
+
+
+})
+
+
