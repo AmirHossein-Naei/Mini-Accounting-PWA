@@ -130,3 +130,24 @@ async function deleteRecord(recordId) {
 // لود اولیه
 loadSummary();
 loadRecords();
+
+
+const installBtn = document.querySelector("#install-btn");
+installBtn.style.display = 'none';
+var installPrompt = null;
+
+window.addEventListener('beforeinstallprompt', (e) => {
+    e.preventDefault()
+
+    installPrompt = e
+    installBtn.style.display = 'block'
+
+})
+window.addEventListener('appinstalled',()=>{
+    installBtn.style.display = 'none'
+    installPrompt = null
+})
+
+installBtn.addEventListener('click', async ()=>{
+    await installPrompt.prompt()
+})

@@ -13,6 +13,11 @@
       "src": "/static/image/calculator-100.png",
       "sizes": "100x100",
       "type": "image/png"
+    },
+     {
+      "src": "/static/image/calculator-144.png",
+      "sizes": "144x144",
+      "type": "image/png"
     }
   ],
   "theme_color": "#f44336",
